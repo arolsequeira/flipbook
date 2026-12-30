@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FLIPBOOK</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <h1 class="brand">FLIPBOOK</h1>
+      </div>
+
+      <div class="transport">
+        <button type="button" id="play-btn" class="primary">Play</button>
+      </div>
+
+      <div class="top-actions">
+        <div class="btn-group">
+          <button type="button" id="undo-btn">Undo</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="tool-rack" id="tools">
+        <button type="button" class="tool-btn active" data-tool="pen">
+          <span class="tool-key">B</span>
+          <span>Pen</span>
+        </button>
+      </aside>
+
+      <main class="desk">
+        <div class="sheet-shell">
+          <div class="pegbar">
+            <span class="peg-hole round"></span>
+            <span class="peg-hole slot"></span>
+            <span class="peg-hole round"></span>
+          </div>
+          <div class="canvas-stack" id="canvas-stack">
+            <canvas id="ink-canvas" width="640" height="420"></canvas>
+            <canvas id="overlay-canvas" width="640" height="420"></canvas>
+          </div>
+        </div>
+        <div class="stage-bar">
+          <span id="stage-status">Frame 1 / 1 | Ink | 640x420</span>
+        </div>
+      </main>
+
+      <aside class="inspector">
+        <div class="panel">
+          <div class="panel-head">Brush</div>
+          <label class="slider-row">
+            <span>Size</span>
+            <input type="range" id="brush-size" min="1" max="36" value="5">
+            <span id="brush-size-val">5</span>
+          </label>
+        </div>
+      </aside>
+    </div>
+
+    <section class="filmstrip-bar">
+      <div class="strip-controls">
+        <span id="frame-counter">1 / 1</span>
+        <div class="btn-group">
+          <button type="button" id="add-frame-btn" class="accent">+ Frame</button>
+        </div>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
