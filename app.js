@@ -7,7 +7,10 @@ const inkCtx = inkCanvas.getContext('2d');
 const overlayCtx = overlayCanvas.getContext('2d');
 
 const brushSizeInput = document.getElementById('brush-size');
+const toolButtons = document.querySelectorAll('.tool-btn');
 const brushSizeVal = document.getElementById('brush-size-val');
+const brushAlphaInput = document.getElementById('brush-alpha');
+const brushAlphaVal = document.getElementById('brush-alpha-val');
 const stageStatus = document.getElementById('stage-status');
 const frameCounter = document.getElementById('frame-counter');
 const addFrameBtn = document.getElementById('add-frame-btn');
@@ -65,12 +68,32 @@ function pointerPos(clientX, clientY) {
 }
 
 function drawStamp(ctx, x, y) {
+  if (tool === 'eraser') {
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, brushSize * 0.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
   ctx.fillStyle = color;
-  ctx.globalAlpha = brushAlpha;
-  ctx.beginPath();
-  ctx.arc(x, y, brushSize * 0.5, 0, Math.PI * 2);
-  ctx.fill();
+  if (tool === 'pencil') {
+    ctx.globalAlpha = brushAlpha * 0.35;
+    const spread = Math.max(1.5, brushSize * 0.45);
+    for (let i = 0; i < 4; i++) {
+      const ox = (Math.random() - 0.5) * spread;
+      const oy = (Math.random() - 0.5) * spread;
+      ctx.fillRect(x + ox, y + oy, Math.max(1.2, brushSize * 0.35), Math.max(1.2, brushSize * 0.35));
+    }
+  } else {
+    ctx.globalAlpha = brushAlpha;
+    ctx.beginPath();
+    ctx.arc(x, y, brushSize * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -117,9 +140,27 @@ window.addEventListener('mousemove', (e) => {
 
 window.addEventListener('mouseup', endPointer);
 
+function setTool(next) {
+  console.log('tool', next);
+  tool = next;
+  for (let i = 0; i < toolButtons.length; i++) {
+    toolButtons[i].classList.toggle('active', toolButtons[i].dataset.tool === next);
+  }
+}
+
+for (let i = 0; i < toolButtons.length; i++) {
+  toolButtons[i].onclick = () => setTool(toolButtons[i].dataset.tool);
+}
+
 brushSizeInput.addEventListener('input', () => {
   brushSize = Number(brushSizeInput.value);
   brushSizeVal.textContent = String(brushSize);
+});
+
+brushAlphaInput.addEventListener('input', () => {
+  const v = Number(brushAlphaInput.value);
+  brushAlpha = v / 100;
+  brushAlphaVal.textContent = v + '%';
 });
 
 addFrameBtn.onclick = () => {

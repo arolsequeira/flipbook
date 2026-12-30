@@ -30,6 +30,14 @@
           <span class="tool-key">B</span>
           <span>Pen</span>
         </button>
+        <button type="button" class="tool-btn" data-tool="pencil">
+          <span class="tool-key">P</span>
+          <span>Pencil</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="eraser">
+          <span class="tool-key">E</span>
+          <span>Eraser</span>
+        </button>
       </aside>
 
       <main class="desk">
@@ -56,6 +64,11 @@
             <span>Size</span>
             <input type="range" id="brush-size" min="1" max="36" value="5">
             <span id="brush-size-val">5</span>
+          </label>
+          <label class="slider-row">
+            <span>Flow</span>
+            <input type="range" id="brush-alpha" min="15" max="100" value="100">
+            <span id="brush-alpha-val">100%</span>
           </label>
         </div>
       </aside>
