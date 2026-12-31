@@ -138,6 +138,10 @@ function floodFill(layerCanvas, sx, sy) {
   const hexNum = parseInt(color.slice(1), 16);
   const fill = [(hexNum >> 16) & 255, (hexNum >> 8) & 255, hexNum & 255, Math.round(brushAlpha * 255)];
 
+  if (Math.abs(tr - fill[0]) < 4 && Math.abs(tg - fill[1]) < 4 && Math.abs(tb - fill[2]) < 4 && Math.abs(ta - fill[3]) < 4) {
+    return;
+  }
+
   function match(off) {
     return Math.abs(data[off] - tr) <= 24 &&
       Math.abs(data[off + 1] - tg) <= 24 &&
