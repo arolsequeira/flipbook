@@ -97,6 +97,39 @@ function drawStamp(ctx, x, y) {
   ctx.restore();
 }
 
+function drawShape(ctx, a, b) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = brushSize;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = brushAlpha;
+  ctx.beginPath();
+  if (tool === 'line') {
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+  } else if (tool === 'rect') {
+    ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+    ctx.restore();
+    return;
+  } else if (tool === 'circle') {
+    const cx = (a.x + b.x) / 2;
+    const cy = (a.y + b.y) / 2;
+    const rx = Math.abs(b.x - a.x) / 2;
+    const ry = Math.abs(b.y - a.y) / 2;
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderOverlay() {
+  overlayCtx.clearRect(0, 0, W, H);
+  if (drawing && startPt && lastPt && (tool === 'line' || tool === 'rect' || tool === 'circle')) {
+    drawShape(overlayCtx, startPt, lastPt);
+  }
+}
+
 function syncActiveLayerToStage() {
   const layer = frames[currentFrame].ink;
   inkCtx.clearRect(0, 0, W, H);
@@ -124,9 +157,14 @@ function movePointer(clientX, clientY) {
 
 function endPointer() {
   if (!drawing) return;
+  if ((tool === 'line' || tool === 'rect' || tool === 'circle') && startPt && lastPt) {
+    drawShape(frames[currentFrame].ink.getContext('2d'), startPt, lastPt);
+    syncActiveLayerToStage();
+  }
   drawing = false;
   startPt = null;
   lastPt = null;
+  renderOverlay();
 }
 
 overlayCanvas.addEventListener('mousedown', (e) => {
