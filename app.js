@@ -123,6 +123,72 @@ function drawShape(ctx, a, b) {
   ctx.restore();
 }
 
+function floodFill(layerCanvas, sx, sy) {
+  const x0 = Math.floor(sx);
+  const y0 = Math.floor(sy);
+  if (x0 < 0 || x0 >= W || y0 < 0 || y0 >= H) return;
+  const ctx = layerCanvas.getContext('2d');
+  const img = ctx.getImageData(0, 0, W, H);
+  const data = img.data;
+  const startOff = (y0 * W + x0) * 4;
+  const tr = data[startOff];
+  const tg = data[startOff + 1];
+  const tb = data[startOff + 2];
+  const ta = data[startOff + 3];
+  const hexNum = parseInt(color.slice(1), 16);
+  const fill = [(hexNum >> 16) & 255, (hexNum >> 8) & 255, hexNum & 255, Math.round(brushAlpha * 255)];
+
+  function match(off) {
+    return Math.abs(data[off] - tr) <= 24 &&
+      Math.abs(data[off + 1] - tg) <= 24 &&
+      Math.abs(data[off + 2] - tb) <= 24 &&
+      Math.abs(data[off + 3] - ta) <= 24;
+  }
+
+  const stack = [[x0, y0]];
+  const visited = new Uint8Array(W * H);
+
+  while (stack.length) {
+    const pt = stack.pop();
+    let x = pt[0];
+    const y = pt[1];
+    while (x >= 0 && !visited[y * W + x] && match((y * W + x) * 4)) x--;
+    x++;
+    let spanUp = false;
+    let spanDown = false;
+    while (x < W && !visited[y * W + x] && match((y * W + x) * 4)) {
+      const idx = y * W + x;
+      visited[idx] = 1;
+      const off = idx * 4;
+      data[off] = fill[0];
+      data[off + 1] = fill[1];
+      data[off + 2] = fill[2];
+      data[off + 3] = fill[3];
+
+      if (y > 0) {
+        const upOk = !visited[(y - 1) * W + x] && match(((y - 1) * W + x) * 4);
+        if (!spanUp && upOk) {
+          stack.push([x, y - 1]);
+          spanUp = true;
+        } else if (spanUp && !upOk) {
+          spanUp = false;
+        }
+      }
+      if (y < H - 1) {
+        const dnOk = !visited[(y + 1) * W + x] && match(((y + 1) * W + x) * 4);
+        if (!spanDown && dnOk) {
+          stack.push([x, y + 1]);
+          spanDown = true;
+        } else if (spanDown && !dnOk) {
+          spanDown = false;
+        }
+      }
+      x++;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
 function renderOverlay() {
   overlayCtx.clearRect(0, 0, W, H);
   if (drawing && startPt && lastPt && (tool === 'line' || tool === 'rect' || tool === 'circle')) {
@@ -139,11 +205,20 @@ function syncActiveLayerToStage() {
 function beginPointer(clientX, clientY) {
   const pt = pointerPos(clientX, clientY);
   hoverPt = pt;
+  if (tool === 'fill') {
+    floodFill(frames[currentFrame].ink, pt.x, pt.y);
+    syncActiveLayerToStage();
+    return;
+  }
+
   drawing = true;
   startPt = pt;
   lastPt = pt;
-  drawStamp(frames[currentFrame].ink.getContext('2d'), pt.x, pt.y);
-  syncActiveLayerToStage();
+  if (tool === 'pen' || tool === 'pencil' || tool === 'eraser') {
+    drawStamp(frames[currentFrame].ink.getContext('2d'), pt.x, pt.y);
+    syncActiveLayerToStage();
+  }
+  renderOverlay();
 }
 
 function movePointer(clientX, clientY) {
