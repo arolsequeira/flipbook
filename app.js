@@ -97,6 +97,18 @@ function drawStamp(ctx, x, y) {
   ctx.restore();
 }
 
+function drawStrokeSegment(ctx, p0, p1) {
+  const dx = p1.x - p0.x;
+  const dy = p1.y - p0.y;
+  const dist = Math.hypot(dx, dy);
+  const step = Math.max(1, brushSize * 0.25);
+  const count = Math.max(1, Math.ceil(dist / step));
+  for (let i = 0; i <= count; i++) {
+    const t = i / count;
+    drawStamp(ctx, p0.x + dx * t, p0.y + dy * t);
+  }
+}
+
 function drawShape(ctx, a, b) {
   ctx.save();
   ctx.strokeStyle = color;
@@ -228,10 +240,18 @@ function beginPointer(clientX, clientY) {
 function movePointer(clientX, clientY) {
   const pt = pointerPos(clientX, clientY);
   hoverPt = pt;
-  if (!drawing) return;
-  drawStamp(frames[currentFrame].ink.getContext('2d'), pt.x, pt.y);
-  lastPt = pt;
-  syncActiveLayerToStage();
+  if (!drawing) {
+    renderOverlay();
+    return;
+  }
+  if (tool === 'pen' || tool === 'pencil' || tool === 'eraser') {
+    drawStrokeSegment(frames[currentFrame].ink.getContext('2d'), lastPt, pt);
+    lastPt = pt;
+    syncActiveLayerToStage();
+  } else {
+    lastPt = pt;
+  }
+  renderOverlay();
 }
 
 function endPointer() {
