@@ -468,6 +468,7 @@ delFrameBtn.onclick = () => {
     return;
   }
   frames.splice(currentFrame, 1);
+  currentFrame = Math.max(0, Math.min(frames.length - 1, currentFrame));
   renderTimeline();
   selectFrame(currentFrame);
   scheduleAutosave();
