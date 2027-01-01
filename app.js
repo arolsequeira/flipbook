@@ -62,10 +62,10 @@ function drawTintedFrame(frame, tintColor, alpha) {
   tintCtx.fillRect(0, 0, W, H);
   tintCtx.globalCompositeOperation = 'source-over';
 
-  inkCtx.save();
-  inkCtx.globalAlpha = alpha;
-  inkCtx.drawImage(tintCanvas, 0, 0);
-  inkCtx.restore();
+  onionCtx.save();
+  onionCtx.globalAlpha = alpha;
+  onionCtx.drawImage(tintCanvas, 0, 0);
+  onionCtx.restore();
 }
 
 function renderOnion() {
