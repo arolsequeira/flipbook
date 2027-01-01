@@ -59,6 +59,45 @@ function restoreFrameToStage() {
   frameCounter.textContent = (currentFrame + 1) + ' / ' + frames.length;
 }
 
+function updateThumb(idx) {
+  const card = timelineEl.children[idx];
+  if (!card) return;
+  const c = card.querySelector('canvas');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fcfaf4';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(frames[idx].ink, 0, 0, c.width, c.height);
+}
+
+function renderTimeline() {
+  timelineEl.innerHTML = '';
+  for (let i = 0; i < frames.length; i++) {
+    const card = document.createElement('div');
+    card.className = 'frame-card' + (i === currentFrame ? ' active' : '');
+    const thumb = document.createElement('canvas');
+    thumb.width = 160;
+    thumb.height = 105;
+    const num = document.createElement('span');
+    num.className = 'frame-num';
+    num.textContent = String(i + 1);
+    card.appendChild(thumb);
+    card.appendChild(num);
+    card.onclick = () => selectFrame(i);
+    timelineEl.appendChild(card);
+    updateThumb(i);
+  }
+}
+
+function selectFrame(idx) {
+  console.log('frame', idx);
+  currentFrame = Math.max(0, Math.min(frames.length - 1, idx));
+  const cards = timelineEl.querySelectorAll('.frame-card');
+  for (let i = 0; i < cards.length; i++) {
+    cards[i].classList.toggle('active', i === currentFrame);
+  }
+  restoreFrameToStage();
+}
+
 function pointerPos(clientX, clientY) {
   const rect = overlayCanvas.getBoundingClientRect();
   return {
