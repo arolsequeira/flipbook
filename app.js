@@ -426,5 +426,52 @@ addFrameBtn.onclick = () => {
   restoreFrameToStage();
 };
 
+dupFrameBtn.onclick = () => {
+  if (playing) stopPlayback();
+  const src = frames[currentFrame];
+  const copy = makeFrame();
+  copy.ink.getContext('2d').drawImage(src.ink, 0, 0);
+  copy.sketch.getContext('2d').drawImage(src.sketch, 0, 0);
+  frames.splice(currentFrame + 1, 0, copy);
+  renderTimeline();
+  selectFrame(currentFrame + 1);
+  scheduleAutosave();
+};
+
+moveLeftBtn.onclick = () => {
+  if (currentFrame === 0) return;
+  const f = frames.splice(currentFrame, 1)[0];
+  frames.splice(currentFrame - 1, 0, f);
+  renderTimeline();
+  selectFrame(currentFrame - 1);
+  scheduleAutosave();
+};
+
+moveRightBtn.onclick = () => {
+  if (currentFrame >= frames.length - 1) return;
+  const f = frames.splice(currentFrame, 1)[0];
+  frames.splice(currentFrame + 1, 0, f);
+  renderTimeline();
+  selectFrame(currentFrame + 1);
+  scheduleAutosave();
+};
+
+delFrameBtn.onclick = () => {
+  if (playing) stopPlayback();
+  if (frames.length <= 1) {
+    pushUndo(frames[0]);
+    frames[0].ink.getContext('2d').clearRect(0, 0, W, H);
+    frames[0].sketch.getContext('2d').clearRect(0, 0, W, H);
+    restoreFrameToStage();
+    updateThumb(0);
+    scheduleAutosave();
+    return;
+  }
+  frames.splice(currentFrame, 1);
+  renderTimeline();
+  selectFrame(currentFrame);
+  scheduleAutosave();
+};
+
 frames = [makeFrame()];
 restoreFrameToStage();
