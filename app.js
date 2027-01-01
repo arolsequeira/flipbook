@@ -46,6 +46,7 @@ function makeTestSquiggle(ctx) {
 function makeFrame() {
   return {
     ink: makeLayerCanvas(),
+    sketch: makeLayerCanvas(),
     undo: [],
     redo: []
   };

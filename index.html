@@ -58,6 +58,26 @@
           <span class="tool-key">I</span>
           <span>Pick</span>
         </button>
+        <div class="panel">
+          <div class="panel-head">Layers</div>
+          <div class="layer-list">
+            <div class="layer-row active" data-layer="ink">
+              <button type="button" class="layer-select">Ink</button>
+              <label class="vis-toggle">
+                <input type="checkbox" id="vis-ink" checked>
+                <span>Show</span>
+              </label>
+            </div>
+            <div class="layer-row" data-layer="sketch">
+              <button type="button" class="layer-select">Rough</button>
+              <label class="vis-toggle">
+                <input type="checkbox" id="vis-sketch" checked>
+                <span>Show</span>
+              </label>
+            </div>
+          </div>
+          <button type="button" id="clear-layer-btn" class="wide-btn">Clear Layer</button>
+        </div>
       </aside>
 
       <main class="desk">
@@ -68,6 +88,8 @@
             <span class="peg-hole round"></span>
           </div>
           <div class="canvas-stack" id="canvas-stack">
+            <canvas id="onion-canvas" width="640" height="420"></canvas>
+            <canvas id="sketch-canvas" width="640" height="420"></canvas>
             <canvas id="ink-canvas" width="640" height="420"></canvas>
             <canvas id="overlay-canvas" width="640" height="420"></canvas>
           </div>
