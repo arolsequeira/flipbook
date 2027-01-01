@@ -52,6 +52,34 @@ function makeFrame() {
   };
 }
 
+function drawTintedFrame(frame, tintColor, alpha) {
+  tintCtx.clearRect(0, 0, W, H);
+  tintCtx.globalCompositeOperation = 'source-over';
+  if (visSketchInput.checked) tintCtx.drawImage(frame.sketch, 0, 0);
+  if (visInkInput.checked) tintCtx.drawImage(frame.ink, 0, 0);
+  tintCtx.globalCompositeOperation = 'source-in';
+  tintCtx.fillStyle = tintColor;
+  tintCtx.fillRect(0, 0, W, H);
+  tintCtx.globalCompositeOperation = 'source-over';
+
+  inkCtx.save();
+  inkCtx.globalAlpha = alpha;
+  inkCtx.drawImage(tintCanvas, 0, 0);
+  inkCtx.restore();
+}
+
+function renderOnion() {
+  onionCtx.clearRect(0, 0, W, H);
+  if (!onionOn || playing) return;
+  for (let d = 1; d <= onionDepth; d++) {
+    const prev = currentFrame - d;
+    const next = currentFrame + d;
+    const alpha = d === 1 ? 0.28 : 0.13;
+    if (prev >= 0) drawTintedFrame(frames[prev], '#d9412e', alpha);
+    if (next < frames.length) drawTintedFrame(frames[next], '#2f73b8', alpha);
+  }
+}
+
 function restoreFrameToStage() {
   const f = frames[currentFrame];
   inkCtx.clearRect(0, 0, W, H);
