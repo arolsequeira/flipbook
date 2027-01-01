@@ -368,6 +368,57 @@ brushAlphaInput.addEventListener('input', () => {
   brushAlphaVal.textContent = v + '%';
 });
 
+function startPlayback() {
+  if (frames.length < 2) return;
+  playing = true;
+  playDir = 1;
+  playBtn.textContent = 'Stop';
+  playBtn.classList.add('on');
+  onionCtx.clearRect(0, 0, W, H);
+  overlayCtx.clearRect(0, 0, W, H);
+  playTimer = setInterval(() => {
+    if (pingPong) {
+      let next = currentFrame + playDir;
+      if (next >= frames.length || next < 0) {
+        playDir *= -1;
+        next = currentFrame + playDir;
+      }
+      selectFrame(next);
+    } else {
+      selectFrame((currentFrame + 1) % frames.length);
+    }
+  }, Math.round(1000 / fps));
+}
+
+function stopPlayback() {
+  playing = false;
+  clearInterval(playTimer);
+  playTimer = null;
+  playBtn.textContent = 'Play';
+  playBtn.classList.remove('on');
+  restoreFrameToStage();
+}
+
+playBtn.onclick = () => {
+  if (playing) stopPlayback();
+  else startPlayback();
+};
+
+pingpongBtn.onclick = () => {
+  pingPong = !pingPong;
+  pingpongBtn.classList.toggle('on', pingPong);
+  pingpongBtn.textContent = pingPong ? 'Ping-Pong' : 'Loop';
+};
+
+fpsInput.addEventListener('input', () => {
+  fps = Number(fpsInput.value);
+  fpsVal.textContent = String(fps);
+  if (playing) {
+    stopPlayback();
+    startPlayback();
+  }
+});
+
 addFrameBtn.onclick = () => {
   console.log('add frame');
   frames.splice(currentFrame + 1, 0, makeFrame());
